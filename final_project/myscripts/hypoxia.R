@@ -3,10 +3,6 @@ rm(list=ls())
 setwd("/gpfs1/home/m/c/mcampuza/Projects/eco_genomics_2026/final_project/mydata/Qiimeoutput")
 OUTDIR="/gpfs1/home/m/c/mcampuza/Projects/eco_genomics_2026/final_project/myresults"
 
-.libPaths(c("/users/d/s/dsadler1/programmes/rpackages_441", .libPaths()))
-libpath <- .libPaths()[1]
-.libPaths() 
-
 # setup environment
 library(phyloseq)
 library(microbiome)
@@ -34,8 +30,7 @@ library(dplyr)
 library(rstatix)
 
 library(RColorBrewer)
-
-#library(scico)
+library(scico)
 
 # IMPORT OTU TABLE
 otu <- read.delim(
@@ -308,8 +303,8 @@ ps.decontam <- prune_taxa(!contamdf.prev05$contaminant, ps)
 ps.decontam
 
 ps.decontam
-sample_sums(ps.decontam)
-sort(sample_sums(ps.decontam))
+mean(sample_sums(ps.skin))
+sort(sample_sums(ps.skin.rare))
 
 # remove blanks
 ps.clean <- subset_samples(ps.decontam, Sample_or_Control == "Sample")
@@ -327,6 +322,8 @@ save(ps.skin,file="ps.skin.Rdata")
 
 load("ps.skin.Rdata")
 load("ps.clean.Rdata")
+
+sample_sums
 ################################################################################
 
 # RAREFACTION DEPTH ASSESSMENT-remove low quality data while not removing all samples
