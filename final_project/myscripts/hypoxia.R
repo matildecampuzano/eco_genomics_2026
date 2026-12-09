@@ -314,12 +314,12 @@ ps.clean
 save(ps.clean,file="ps.clean.Rdata")
 
 # skin samples
-ps.skin <- subset_samples(ps.decontam, SampleType == "Skin")
+ps.skin <- subset_samples(ps.clean, SampleType == "Skin")
 ps.skin
 save(ps.skin,file="ps.skin.Rdata")
 
 # water samples??
-ps.water <- subset_samples(ps.decontam, SampleType == "Water")
+ps.water <- subset_samples(ps.clean, SampleType == "Water")
 ps.water
 save(ps.water,file="ps.water.Rdata")
 
@@ -1823,9 +1823,6 @@ jaccard
 # Label which object each sample came from
 #Ambient week
 ps.WeekA_skin <- subset_samples(ps.skin, Week == "A") 
-ps.WeekA_water <- subset_samples(ps.water, Week == "A") #no data for it
-
-sample_data(ps.WeekA_water)$Dataset <- "water"
 sample_data(ps.WeekA_skin)$Dataset <- "skin"
 
 ps_all <- merge_phyloseq(ps.WeekA_skin)
@@ -1834,7 +1831,13 @@ ps_A <- microbiome::transform(ps_all, "clr")
 ord <- ordinate(ps_A, method = "RDA", distance = "euclidean")
 
 PCAa <- plot_ordination(ps_A, ord, color = "Tank", shape = "Dataset") +
-  geom_point(size = 3) +
+  geom_point(size = 2) +
+  theme_bw() +
+  facet_wrap(~Week)
+
+PCA34a <- plot_ordination(ps_A, ord, axes = c(3, 4),
+                          color = "Tank", shape = "Dataset") +
+  geom_point(size = 2) +
   theme_bw() +
   facet_wrap(~Week)
 
@@ -1847,29 +1850,50 @@ sample_data(ps.WeekS_skin)$Dataset <- "skin"
 
 ps_all <- merge_phyloseq(ps.WeekS_water, ps.WeekS_skin)
 
-ps_clr <- microbiome::transform(ps_all, "clr")
-ord <- ordinate(ps_clr, method = "RDA", distance = "euclidean")
+ps_S <- microbiome::transform(ps_all, "clr")
+ord <- ordinate(ps_S, method = "RDA", distance = "euclidean")
 
-PCAs <- plot_ordination(ps_clr, ord, color = "Tank", shape = "Dataset") +
-  geom_point(size = 3) +
+PCAs <- plot_ordination(ps_S, ord, color = "Tank", shape = "Dataset") +
+  geom_point(size = 2) +
+  theme_bw() +
+  facet_wrap(~Week)
+
+PCA34s <- plot_ordination(ps_S, ord, axes = c(3, 4),
+                          color = "Tank", shape = "Dataset") +
+  geom_point(size = 2) +
   theme_bw() +
   facet_wrap(~Week)
 
 #Recover week
 ps.WeekR_skin <- subset_samples(ps.skin, Week == "R") 
-ps.WeekR_water <- subset_samples(ps.water, Week == "R")
+ps.WeekR_water <- subset_samples(ps.water, Week == "R") 
 
 sample_data(ps.WeekR_water)$Dataset <- "water"
 sample_data(ps.WeekR_skin)$Dataset <- "skin"
 
 ps_all <- merge_phyloseq(ps.WeekR_water, ps.WeekR_skin)
 
-ps_clr <- microbiome::transform(ps_all, "clr")
-ord <- ordinate(ps_clr, method = "RDA", distance = "euclidean")
+ps_R <- microbiome::transform(ps_all, "clr")
+ord <- ordinate(ps_R, method = "RDA", distance = "euclidean")
 
-PCAr <- plot_ordination(ps_clr, ord, color = "Tank", shape = "Dataset") +
-  geom_point(size = 3) +
+PCAr <- plot_ordination(ps_R, ord, color = "Tank", shape = "Dataset") +
+  geom_point(size = 2) +
   theme_bw() +
   facet_wrap(~Week)
+PCAr
 
-ggarrange(PCAa, PCAs, PCAr, ncol = 1)
+PCA34r <- plot_ordination(ps_R, ord, axes = c(3, 4),
+                          color = "Tank", shape = "Dataset") +
+  geom_point(size = 2) +
+  theme_bw() +
+  facet_wrap(~Week)
+PCA34r
+
+#put all together
+ggarrange(PCAa, PCA34a, PCAs, PCA34s, PCAr, PCA34r,
+          ncol = 2, nrow = 3,
+          labels = c("A", "B", "C", "D", "E", "F"),
+          common.legend = TRUE,
+          legend = "right")
+
+
