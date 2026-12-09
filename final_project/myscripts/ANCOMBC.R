@@ -25,19 +25,29 @@ levels(sample_data(ps.WeekR)$Treatment_main)
 
 #for treatments should I compare then to N25 throughout weeks? How? or to eahc other?(fix_fucntion= group= )
 #comparing N25 week 1 to the rest of weeks, see if i can only use 1_Norm_25 as control for treatment subsetting
+#N25 test
 ps.N25test <- subset_samples(ps.skin.rare, Treatment == "N25")
 sample_data(ps.N25test)$Treatment_main <- relevel(factor(sample_data(ps.N25test)$Treatment_main),
                                               ref = "1_Norm_25")
 levels(sample_data(ps.N25test)$Treatment_main)  
 
+#N35
 ps.N35 <- subset_samples(ps.skin.rare, Treatment == "N35")
 sample_data(ps.N35)$Treatment_main <- relevel(factor(sample_data(ps.N35)$Treatment_main),
-                                                ref = "4_Norm_25")
-levels(sample_data(ps.WeekR)$Treatment_main)  
+                                                ref = "1_Norm_35")
+levels(sample_data(ps.N35)$Treatment_main)  
 
+#H25
 ps.H25 <- subset_samples(ps.skin.rare, Treatment == "H25")
+sample_data(ps.H25)$Treatment_main <- relevel(factor(sample_data(ps.H25)$Treatment_main),
+                                              ref = "1_Hyp_25")
+levels(sample_data(ps.H25)$Treatment_main)  
 
+#H35
 ps.H35 <- subset_samples(ps.skin.rare, Treatment == "H35")
+sample_data(ps.H35)$Treatment_main <- relevel(factor(sample_data(ps.H35)$Treatment_main),
+                                              ref = "1_Hyp_35")
+levels(sample_data(ps.H35)$Treatment_main)  
 
 
 
@@ -46,11 +56,11 @@ ps.H35 <- subset_samples(ps.skin.rare, Treatment == "H35")
 
 
 
-#run ancombc function: genus####
+#run ancombc function: using Family for graphs####
 set.seed(123)
-output = ancombc2(data = ps.N25test, #change the ps.
+output = ancombc2(data = ps.WeekR, #change the ps.
                   assay_name = "counts", #use the count data
-                  tax_level = "Genus", #this can be switched, start at Order then Family
+                  tax_level = "Order", #this can be switched, start at Order then Family
                   fix_formula = "Treatment_main", #treatment column in metadata
                   #rand_formula = NULL, #dont need random factor in model for now
                   p_adj_method = "holm", #a bunch of padj measure
@@ -82,19 +92,20 @@ res_dunn <- output$res_dunn
 
 str(res_dunn)
 
+#testing across weeks
 df <- res_dunn %>%
   select(taxon, matches("^(lfc|se|p|q)_Treatment_main4")) %>%
   pivot_longer(-taxon, names_to = c(".value", "contrast"),
                names_pattern = "^(lfc|se|p|q)_Treatment_main4_(.*)$") %>%
-  mutate(contrast = factor(contrast, levels = c("Hyp_25", "Norm_35", "Hyp_35")),
+  mutate(contrast = factor(contrast, levels = c("Norm_35", "Hyp_25", "Hyp_35")),
          label = paste0(round(lfc, 2), ifelse(q < 0.05, "*", "")))
 
 #Testing for treatment-wide comaprisons
 df <- res_dunn %>%
-  select(taxon, matches("^(lfc|se|p|q)_Treatment_main[34]_Norm_25")) %>%
+  select(taxon, matches("^(lfc|se|p|q)_Treatment_main")) %>%
   pivot_longer(-taxon, names_to = c(".value", "contrast"),
-               names_pattern = "^(lfc|se|p|q)_Treatment_main[3|4]_Norm_25(.*)$") %>%
-  mutate(contrast = factor(contrast, levels = c("S", "R")),
+               names_pattern = "^(lfc|se|p|q)_Treatment_main(.*)$") %>%
+  mutate(contrast = factor(contrast, levels = c("3_Hyp_35", "4_Hyp_35")),
          label = paste0(round(lfc, 2), ifelse(q < 0.05, "*", "")))
 
 # Diagnostic: number of significant orders 
@@ -110,7 +121,8 @@ ggplot(df_plot, aes(contrast, reorder(taxon, lfc), fill = lfc)) +
   scale_fill_gradient2(low = "blue", mid = "white", high = "red") +
   labs(x = NULL, y = NULL, fill = "LFC vs\nNorm_25") +
   theme_minimal(base_size = 8) +
-  theme(axis.text.y = element_text(size = 6))
+  theme(axis.text.y = element_text(size = 8)) +
+  ggtitle("Week 4 (Recovery)")
 
 ggplot(df_plot, aes(lfc, reorder(taxon, lfc), fill = lfc > 0)) +
   geom_col(width = 1) +
@@ -121,7 +133,14 @@ ggplot(df_plot, aes(lfc, reorder(taxon, lfc), fill = lfc > 0)) +
                     labels = c("Lower", "Higher"), name = "vs Norm_25") +
   labs(x = "Log fold change (± SE)", y = NULL) +
   theme_bw(base_size = 6) +
-  theme(axis.text.y = element_text(size = 6), strip.text = element_text(size = 6))
+  theme(axis.text.y = element_text(size = 8), strip.text = element_text(size = ))+
+  ggtitle("Norm_25 Treatments vs 1_Norm_25")
+
+WeekA
+WeekS
+WeekR
+
+ggarrange("N25_Order.png", "N35_Order_Correct.png", "H25_Order.png", "N35_Order.png")
 
 ##Check p values and enable sensitivity analysis (avoid false pos)####, skip for now
 #res_prim = output$res %>%
