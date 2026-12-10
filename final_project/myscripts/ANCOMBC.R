@@ -58,7 +58,7 @@ levels(sample_data(ps.H35)$Treatment_main)
 
 #run ancombc function: using Family for graphs####
 set.seed(123)
-output = ancombc2(data = ps.WeekR, #change the ps.
+output = ancombc2(data = ps.WeekA, #change the ps.
                   assay_name = "counts", #use the count data
                   tax_level = "Order", #this can be switched, start at Order then Family
                   fix_formula = "Treatment_main", #treatment column in metadata
